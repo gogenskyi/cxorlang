@@ -12,12 +12,11 @@
 #ifndef CXOR_LEXER_H
 #define CXOR_LEXER_H
 #include <vector>
-
+#include <variant>
 #include "Tokens.h"
 
 class lexer {
-
-    static std::vector<Token> tokens;
+    inline static std::vector<Token> tokens;
 public:
     static void Tokenize(std::string_view code);
 };

@@ -6,14 +6,14 @@
 
 #include <variant>
 
-static bool isTokenSymbol(const char &sym) {
+static bool isSpaceSymbol(const char &sym) {
     switch (sym) {
         default:
-            return true;
+            return false;
         case ' ':
         case '\n':
         case '\t':
-            return false;
+            return true;
 
     }
 
@@ -38,10 +38,18 @@ static Token make_token(std::string &token) {
 
 void lexer::Tokenize(const std::string_view code) {
     std::string word;
-    for (auto &el : code) {
-        if (!isTokenSymbol(el)) {
-            tokens.push_back(make_token(word));
+    for (auto i = 0; i <= code.size();++i) {
+        if (isSpaceSymbol(code[i])) {
+            if (!word.empty()) {
+                naxyi:
+                tokens.push_back(make_token(word));
+                word.clear();
+            }
+            continue;
         }
-        word.push_back(el);
+        if (i == code.size()) {
+            goto naxyi;
+        }
+        word.push_back(code[i]);
     }
 }

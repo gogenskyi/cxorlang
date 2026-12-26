@@ -1,6 +1,7 @@
 #include <iostream>
+#include "lib/src/cxor.h"
 
 int main() {
-    std::cout << "Hello, World!" << std::endl;
+    cxor::evaluate("if ;");
     return 0;
 }
