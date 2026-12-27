@@ -1,11 +1,12 @@
 //
 // Created by Mykola on 25.12.2026.
 //
-
-#include "lexer.h"
 #include <sstream>
 #include <variant>
 #include <type_traits>
+
+#include "utils/helpers.h"
+#include "lexer.h"
 
 template<typename T>
 static Token make_token(T& token) {
@@ -19,8 +20,13 @@ static Token make_token(T& token) {
         if (token == SEMICOLON::symbol) return SEMICOLON{};
     }
     else if constexpr (std::is_same_v<U, std::string_view> || std::is_same_v<U,std::string>) {
+        if (isNumber(token)) {
+            return LITERAL::NUMBER(std::stoi(token));
+        }
         if (token == KEYWORD::IF::keyword) return KEYWORD::IF{};
         if (token == KEYWORD::ELSE::keyword) return KEYWORD::ELSE{};
+        if (token == KEYWORD::FOR::keyword) return KEYWORD::FOR{};
+        if (token == KEYWORD::RETURN::keyword) return KEYWORD::RETURN{};
         if (token == KEYWORD::FUNCTION::keyword) return KEYWORD::FUNCTION{};
 
         return IDENTIFIER(token);
@@ -30,26 +36,32 @@ static Token make_token(T& token) {
 }
 
 void lexer::Tokenize(const std::string &code) {
-    std::istringstream iss(code);
     std::string word;
-    while (iss >> word) {
-        if (word.contains(LPAR::symbol) && word.contains(RPAR::symbol)) {
-            std::string subword;
-            for (const auto &el : word + '\0') {
-                if (el == LPAR::symbol || el == RPAR::symbol || el == BEGIN::symbol || el == END::symbol || el == '\0') {
-                    if (subword.size() != 1) {
-                        tokens.push_back(make_token(subword));
-                        subword.clear();
-                    }
-                    else {
-                        tokens.push_back(make_token(subword.front()));
-                        subword.clear();
-                    }
-                }
-                subword += el;
-            }
+    for (auto i = 0;i < code.size();++i) {
+        if (code[i] == ' ' ||
+            code[i] == '\n' ||
+            code[i] == '\t' ||
+            (code[i] == LPAR::symbol ||
+            code[i] == RPAR::symbol ||
+            code[i] == BEGIN::symbol ||
+            code[i] == END::symbol ||
+            code[i] == SEMICOLON::symbol) && !word.empty()) {
+                tokens.push_back(make_token(word));
+                word.clear();
         }
-        else
-            tokens.push_back(make_token(word));
+        if (code[i] == LPAR::symbol ||
+            code[i] == RPAR::symbol ||
+            code[i] == BEGIN::symbol ||
+            code[i] == END::symbol ||
+            code[i] == SEMICOLON::symbol) {
+                tokens.push_back(make_token(code[i]));
+                continue;
+                }
+        if (code[i] != ' ' &&
+            code[i] != '\t' &&
+            code[i] != '\n' &&
+            code[i] != '\0')
+            word += code[i];
+
     }
 }

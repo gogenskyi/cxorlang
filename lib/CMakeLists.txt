@@ -1,6 +1,7 @@
 add_library(cxor_lib STATIC
         src/cxor.cpp
         src/lexer.cpp
+        src/utils/helpers.h
 )
 
 target_include_directories(cxor_lib PUBLIC

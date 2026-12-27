@@ -11,6 +11,7 @@
 struct TOKEN {
     virtual ~TOKEN() = default;
 };
+
 struct BEGIN : TOKEN {
     static constexpr char symbol = '{';
 };
@@ -21,7 +22,6 @@ struct END : TOKEN {
 struct LPAR : TOKEN {
     static constexpr char symbol = '(';
 };
-
 struct RPAR : TOKEN {
     static  constexpr char symbol = ')';
 };
@@ -36,10 +36,20 @@ namespace KEYWORD {
     struct FUNCTION : TOKEN {
         static constexpr std::string_view keyword = "function";
     };
+    struct RETURN : TOKEN {
+        static constexpr std::string_view keyword = "return";
+    };
+    struct FOR : TOKEN {
+        static constexpr std::string_view keyword = "for";
+    };
 }
 namespace LITERAL {
     struct NUMBER {
-
+        using number_type = std::variant<int,double,float,short,long long>;
+        number_type value;
+        NUMBER (const number_type &value) {
+            this->value = value;
+        }
     };
 }
 struct SEMICOLON : TOKEN {
@@ -62,6 +72,8 @@ using Token = std::variant<
         KEYWORD::ELSE,
         KEYWORD::IF,
         KEYWORD::FUNCTION,
+        KEYWORD::FOR,
+        KEYWORD::RETURN,
         SEMICOLON,
         IDENTIFIER,
         BEGIN,
