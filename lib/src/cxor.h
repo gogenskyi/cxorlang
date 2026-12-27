@@ -8,7 +8,7 @@
 
 class cxor {
 public:
-    static void evaluate(std::string_view code);
+    static void evaluate(const std::string &code);
 
 };
 

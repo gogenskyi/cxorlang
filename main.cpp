@@ -2,6 +2,6 @@
 #include "lib/src/cxor.h"
 
 int main() {
-    cxor::evaluate("if ;");
+    cxor::evaluate("function main(){}");
     return 0;
 }

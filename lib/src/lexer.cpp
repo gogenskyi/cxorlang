@@ -3,53 +3,53 @@
 //
 
 #include "lexer.h"
-
+#include <sstream>
 #include <variant>
+#include <type_traits>
 
-static bool isSpaceSymbol(const char &sym) {
-    switch (sym) {
-        default:
-            return false;
-        case ' ':
-        case '\n':
-        case '\t':
-            return true;
+template<typename T>
+static Token make_token(T& token) {
+    using U = std::remove_cv_t<T>;
 
+    if constexpr (std::is_same_v<U, char>) {
+        if (token == BEGIN::symbol) return BEGIN{};
+        if (token == END::symbol) return END{};
+        if (token == LPAR::symbol) return LPAR{};
+        if (token == RPAR::symbol) return RPAR{};
+        if (token == SEMICOLON::symbol) return SEMICOLON{};
+    }
+    else if constexpr (std::is_same_v<U, std::string_view> || std::is_same_v<U,std::string>) {
+        if (token == KEYWORD::IF::keyword) return KEYWORD::IF{};
+        if (token == KEYWORD::ELSE::keyword) return KEYWORD::ELSE{};
+        if (token == KEYWORD::FUNCTION::keyword) return KEYWORD::FUNCTION{};
+
+        return IDENTIFIER(token);
     }
 
-}
-static Token make_token(std::string &token) {
-    if (token == "{") {
-        return BEGIN();
-    }
-    if (token == "}") {
-        return END();
-    }
-    if (token == ";") {
-        return SEMICOLON();
-    }
-    if (token == "if") {
-        return KEYWORD::IF();
-    }
-    if (token == "else")
-        return KEYWORD::ELSE();
-    return IDENTIFIER(token);
+    throw std::invalid_argument("Unknown token type or value");
 }
 
-void lexer::Tokenize(const std::string_view code) {
+void lexer::Tokenize(const std::string &code) {
+    std::istringstream iss(code);
     std::string word;
-    for (auto i = 0; i <= code.size();++i) {
-        if (isSpaceSymbol(code[i])) {
-            if (!word.empty()) {
-                naxyi:
-                tokens.push_back(make_token(word));
-                word.clear();
+    while (iss >> word) {
+        if (word.contains(LPAR::symbol) && word.contains(RPAR::symbol)) {
+            std::string subword;
+            for (const auto &el : word + '\0') {
+                if (el == LPAR::symbol || el == RPAR::symbol || el == BEGIN::symbol || el == END::symbol || el == '\0') {
+                    if (subword.size() != 1) {
+                        tokens.push_back(make_token(subword));
+                        subword.clear();
+                    }
+                    else {
+                        tokens.push_back(make_token(subword.front()));
+                        subword.clear();
+                    }
+                }
+                subword += el;
             }
-            continue;
         }
-        if (i == code.size()) {
-            goto naxyi;
-        }
-        word.push_back(code[i]);
+        else
+            tokens.push_back(make_token(word));
     }
 }

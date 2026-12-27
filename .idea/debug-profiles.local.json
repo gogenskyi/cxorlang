@@ -1,0 +1,10 @@
+{
+  "debug-profiles": [
+    {
+      "id": "cb4ed84b-ab63-4c42-b2c0-2a907c6d5f2d",
+      "type": "lldb",
+      "name": "LLDB",
+      "workingDir": "/Users/mykola/CLionProjects/cxor"
+    }
+  ]
+}

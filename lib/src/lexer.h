@@ -16,9 +16,9 @@
 #include "Tokens.h"
 
 class lexer {
-    inline static std::vector<Token> tokens;
+    inline static std::vector<Token> tokens = {};
 public:
-    static void Tokenize(std::string_view code);
+    static void Tokenize(const std::string &code);
 };
 
 
