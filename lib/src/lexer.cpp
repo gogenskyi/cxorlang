@@ -7,6 +7,8 @@
 
 #include "utils/helpers.h"
 #include "lexer.h"
+#include "cxor.h"
+#include <ranges>
 
 template<typename T>
 static Token make_token(T& token) {
@@ -59,13 +61,13 @@ static Token make_token(T& token) {
 
 void lexer::Tokenize(const std::string &code) {
     std::string word;
-    for (const char c : code) {
-        switch (c) {
+    for (auto i = 0;i < code.size();++i) {
+        switch (code[i]) {
             case ' ':
             case '\n':
             case '\t':
                 if (!word.empty()) {
-                    tokens.push_back(make_token(word));
+                    cxor::tokens.push_back(make_token(word));
                     word.clear();
                 }
                 break;
@@ -76,18 +78,45 @@ void lexer::Tokenize(const std::string &code) {
             case SEPARATOR::END::symbol:
             case SEPARATOR::SEMICOLON::symbol:
                 if (!word.empty()) {
-                    tokens.push_back(make_token(word));
+                    cxor::tokens.push_back(make_token(word));
                     word.clear();
                 }
 
-                tokens.push_back(make_token(c));
+                cxor::tokens.push_back(make_token(code[i]));
                 break;
             case '\0':
                 break;
 
             default:
-                word += c;
+                if (code[i] != '=')
+                    word += code[i];
                 break;
+        }
+        if (code[i] == '=' && code[i + 1] == '=') {
+            i++;
+            if (!word.empty())
+                cxor::tokens.push_back(make_token(word));
+            cxor::tokens.push_back(make_token("=="));
+            word.clear();
+        }
+        else if (code[i] == '=' && code[i + 1] != '=') {
+            if (word.size() > 1)
+                cxor::tokens.push_back(make_token(word));
+            std::string assignment = "=";
+            cxor::tokens.push_back(make_token(assignment));
+            word.clear();
+        }
+        else if (word == "+" ||
+                 word == "-" ||
+                 word == "/" ||
+                 word == "*" ||
+                 word == "<" ||
+                 word == ">" ||
+                 word == ">=" ||
+                 word == "<=" ||
+                 word == "!=") {
+            cxor::tokens.push_back(make_token(word));
+            word.clear();
         }
     }
 }

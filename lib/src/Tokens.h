@@ -67,9 +67,7 @@ namespace KEYWORD {
             static constexpr std::string_view keyword = "short";
         };
     }
-        struct DOUBLE : TOKEN {
-            static constexpr std::string_view keyword = "double";
-        };
+
     struct IF : TOKEN{
         static constexpr std::string_view keyword = "if";
     };
