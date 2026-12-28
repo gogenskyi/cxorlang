@@ -4,7 +4,6 @@
 
 #ifndef CXOR_TOKENS_H
 #define CXOR_TOKENS_H
-#include <any>
 #include <string>
 #include <variant>
 
@@ -34,7 +33,7 @@ namespace KEYWORD {
         static constexpr std::string_view keyword = "else";
     };
     struct FUNCTION : TOKEN {
-        static constexpr std::string_view keyword = "function";
+        static constexpr std::string_view keyword = "func";
     };
     struct RETURN : TOKEN {
         static constexpr std::string_view keyword = "return";
@@ -43,11 +42,19 @@ namespace KEYWORD {
         static constexpr std::string_view keyword = "for";
     };
 }
+
 namespace LITERAL {
-    struct NUMBER {
-        using number_type = std::variant<int,double,float,short,long long>;
+    struct NUMBER : TOKEN {
+        using number_type = std::variant<int,short,long long>;
         number_type value;
-        NUMBER (const number_type &value) {
+        explicit NUMBER(const number_type &value) {
+            this->value = value;
+        }
+    };
+    struct FLOAT : TOKEN {
+        using float_type = std::variant<float,double,long double>;
+        float_type value;
+        explicit FLOAT(const float_type &value) {
             this->value = value;
         }
     };
@@ -56,11 +63,8 @@ struct SEMICOLON : TOKEN {
     static constexpr char symbol = ';';
 };
 struct IDENTIFIER : TOKEN {
-    std::any value;
-    explicit IDENTIFIER(std::string &value) {
-        this->value = value;
-    }
-    explicit IDENTIFIER(std::string_view &value) {
+    std::string value;
+    explicit IDENTIFIER(const std::string &value) {
         this->value = value;
     }
 };
@@ -78,7 +82,8 @@ using Token = std::variant<
         IDENTIFIER,
         BEGIN,
         END,
-        LITERAL::NUMBER
+        LITERAL::NUMBER,
+        LITERAL::FLOAT
 >;
 
 

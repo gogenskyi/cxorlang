@@ -21,7 +21,10 @@ static Token make_token(T& token) {
     }
     else if constexpr (std::is_same_v<U, std::string_view> || std::is_same_v<U,std::string>) {
         if (isNumber(token)) {
-            return LITERAL::NUMBER(std::stoi(token));
+            return LITERAL::NUMBER(std::stol(token));
+        }
+        if (isFloat(token)) {
+            return LITERAL::FLOAT(std::stod(token));
         }
         if (token == KEYWORD::IF::keyword) return KEYWORD::IF{};
         if (token == KEYWORD::ELSE::keyword) return KEYWORD::ELSE{};
@@ -37,31 +40,36 @@ static Token make_token(T& token) {
 
 void lexer::Tokenize(const std::string &code) {
     std::string word;
-    for (auto i = 0;i < code.size();++i) {
-        if (code[i] == ' ' ||
-            code[i] == '\n' ||
-            code[i] == '\t' ||
-            (code[i] == LPAR::symbol ||
-            code[i] == RPAR::symbol ||
-            code[i] == BEGIN::symbol ||
-            code[i] == END::symbol ||
-            code[i] == SEMICOLON::symbol) && !word.empty()) {
-                tokens.push_back(make_token(word));
-                word.clear();
-        }
-        if (code[i] == LPAR::symbol ||
-            code[i] == RPAR::symbol ||
-            code[i] == BEGIN::symbol ||
-            code[i] == END::symbol ||
-            code[i] == SEMICOLON::symbol) {
-                tokens.push_back(make_token(code[i]));
-                continue;
+    for (const char c : code) {
+        switch (c) {
+            case ' ':
+            case '\n':
+            case '\t':
+                if (!word.empty()) {
+                    tokens.push_back(make_token(word));
+                    word.clear();
                 }
-        if (code[i] != ' ' &&
-            code[i] != '\t' &&
-            code[i] != '\n' &&
-            code[i] != '\0')
-            word += code[i];
+                break;
 
+            case LPAR::symbol:
+            case RPAR::symbol:
+            case BEGIN::symbol:
+            case END::symbol:
+            case SEMICOLON::symbol:
+                if (!word.empty()) {
+                    tokens.push_back(make_token(word));
+                    word.clear();
+                }
+
+                tokens.push_back(make_token(c));
+                break;
+
+            case '\0':
+                break;
+
+            default:
+                word += c;
+                break;
+        }
     }
 }

@@ -2,8 +2,8 @@
 #include "lib/src/cxor.h"
 
 int main() {
-    cxor::evaluate("function main(){"
-                   "return 0;"
+    cxor::evaluate("func main(){"
+                   "return 0.5;"
                    "}");
     return 0;
 }
