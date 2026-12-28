@@ -13,24 +13,43 @@ static Token make_token(T& token) {
     using U = std::remove_cv_t<T>;
 
     if constexpr (std::is_same_v<U, char>) {
-        if (token == BEGIN::symbol) return BEGIN{};
-        if (token == END::symbol) return END{};
-        if (token == LPAR::symbol) return LPAR{};
-        if (token == RPAR::symbol) return RPAR{};
-        if (token == SEMICOLON::symbol) return SEMICOLON{};
+        if (token == SEPARATOR::BEGIN::symbol) return SEPARATOR::BEGIN{};
+        if (token == SEPARATOR::STRINGMARK::symbol) return SEPARATOR::STRINGMARK{};
+        if (token == SEPARATOR::CHARMARK::symbol) return SEPARATOR::CHARMARK{};
+        if (token == SEPARATOR::END::symbol) return SEPARATOR::END{};
+        if (token == SEPARATOR::LPAR::symbol) return SEPARATOR::LPAR{};
+        if (token == SEPARATOR::RPAR::symbol) return SEPARATOR::RPAR{};
+        if (token == SEPARATOR::SEMICOLON::symbol) return SEPARATOR::SEMICOLON{};
     }
+
+    // everything except separators here
     else if constexpr (std::is_same_v<U, std::string_view> || std::is_same_v<U,std::string>) {
-        if (isNumber(token)) {
-            return LITERAL::NUMBER(std::stol(token));
-        }
-        if (isFloat(token)) {
-            return LITERAL::FLOAT(std::stod(token));
-        }
+        if (isNumber(token)) return LITERAL::NUMBER(std::stol(token));
+        if (isFloat(token)) return LITERAL::FLOAT(std::stod(token));
+        if (token == OPERATOR::ASSIGNMENT::symbol) return OPERATOR::ASSIGNMENT{};
+        if (token == OPERATOR::DIVISION::symbol) return OPERATOR::DIVISION{};
+        if (token == OPERATOR::EQUAL::symbol) return OPERATOR::EQUAL{};
+        if (token == OPERATOR::GREATER::symbol) return OPERATOR::GREATER{};
+        if (token == OPERATOR::GREATEREQUAL::symbol) return OPERATOR::GREATEREQUAL{};
+        if (token == OPERATOR::LESS::symbol) return OPERATOR::LESS{};
+        if (token == OPERATOR::LESSEQUAL::symbol) return OPERATOR::LESSEQUAL{};
+        if (token == OPERATOR::MINUS::symbol) return OPERATOR::MINUS{};
+        if (token == OPERATOR::MULTIPLY::symbol) return OPERATOR::MULTIPLY{};
+        if (token == OPERATOR::NOTEQUAL::symbol) return OPERATOR::NOTEQUAL{};
+        if (token == OPERATOR::PLUS::symbol) return OPERATOR::PLUS{};
         if (token == KEYWORD::IF::keyword) return KEYWORD::IF{};
+        if (token == KEYWORD::TYPE::FLOAT::keyword) return KEYWORD::TYPE::FLOAT{};
+        if (token == KEYWORD::TYPE::DOUBLE::keyword) return KEYWORD::TYPE::DOUBLE{};
+        if (token == KEYWORD::TYPE::INT::keyword) return KEYWORD::TYPE::INT{};
+        if (token == KEYWORD::TYPE::BINARY::keyword) return KEYWORD::TYPE::BINARY{};
+        if (token == KEYWORD::TYPE::LONG::keyword) return KEYWORD::TYPE::LONG{};
+        if (token == KEYWORD::TYPE::SHORT::keyword) return KEYWORD::TYPE::SHORT{};
+        if (token == KEYWORD::TYPE::STRING::keyword) return KEYWORD::TYPE::STRING{};
+        if (token == KEYWORD::TYPE::CHAR::keyword) return KEYWORD::TYPE::CHAR{};
         if (token == KEYWORD::ELSE::keyword) return KEYWORD::ELSE{};
         if (token == KEYWORD::FOR::keyword) return KEYWORD::FOR{};
         if (token == KEYWORD::RETURN::keyword) return KEYWORD::RETURN{};
-        if (token == KEYWORD::FUNCTION::keyword) return KEYWORD::FUNCTION{};
+        if (token == KEYWORD::TYPE::VOID::keyword) return KEYWORD::TYPE::VOID{};
 
         return IDENTIFIER(token);
     }
@@ -51,11 +70,11 @@ void lexer::Tokenize(const std::string &code) {
                 }
                 break;
 
-            case LPAR::symbol:
-            case RPAR::symbol:
-            case BEGIN::symbol:
-            case END::symbol:
-            case SEMICOLON::symbol:
+            case SEPARATOR::LPAR::symbol:
+            case SEPARATOR::RPAR::symbol:
+            case SEPARATOR::BEGIN::symbol:
+            case SEPARATOR::END::symbol:
+            case SEPARATOR::SEMICOLON::symbol:
                 if (!word.empty()) {
                     tokens.push_back(make_token(word));
                     word.clear();
@@ -63,7 +82,6 @@ void lexer::Tokenize(const std::string &code) {
 
                 tokens.push_back(make_token(c));
                 break;
-
             case '\0':
                 break;
 

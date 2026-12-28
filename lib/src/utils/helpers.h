@@ -16,7 +16,7 @@ inline bool isNumber(const std::string &line) {
     }
 }
 inline bool isFloat(const std::string &line) {
-    if (line.contains(',') || line.contains('.')) {
+    if (line.contains('.')) {
         try {
             size_t pos;
             std::stod(line, &pos);
