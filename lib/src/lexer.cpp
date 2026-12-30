@@ -24,11 +24,11 @@ static Token make_token(T& token) {
         if (token == SEPARATOR::SEMICOLON::symbol) return SEPARATOR::SEMICOLON{};
     }
 
-    // everything except separators here
     else if constexpr (std::is_same_v<U, std::string_view> || std::is_same_v<U,std::string>) {
         if (isNumber(token)) return LITERAL::NUMBER(std::stol(token));
         if (isFloat(token)) return LITERAL::FLOAT(std::stod(token));
         if (token == OPERATOR::ASSIGNMENT::symbol) return OPERATOR::ASSIGNMENT{};
+        if (token == OPERATOR::NOT::symbol) return OPERATOR::NOT{};
         if (token == OPERATOR::DIVISION::symbol) return OPERATOR::DIVISION{};
         if (token == OPERATOR::EQUAL::symbol) return OPERATOR::EQUAL{};
         if (token == OPERATOR::GREATER::symbol) return OPERATOR::GREATER{};
@@ -59,64 +59,58 @@ static Token make_token(T& token) {
     throw std::invalid_argument("Unknown token type or value");
 }
 
-void lexer::Tokenize(const std::string &code) {
+void lexer::Tokenize(const std::string& code) {
     std::string word;
-    for (auto i = 0;i < code.size();++i) {
-        switch (code[i]) {
-            case ' ':
-            case '\n':
-            case '\t':
-                if (!word.empty()) {
-                    cxor::tokens.push_back(make_token(word));
-                    word.clear();
-                }
-                break;
 
-            case SEPARATOR::LPAR::symbol:
-            case SEPARATOR::RPAR::symbol:
-            case SEPARATOR::BEGIN::symbol:
-            case SEPARATOR::END::symbol:
-            case SEPARATOR::SEMICOLON::symbol:
-                if (!word.empty()) {
-                    cxor::tokens.push_back(make_token(word));
-                    word.clear();
-                }
-
-                cxor::tokens.push_back(make_token(code[i]));
-                break;
-            case '\0':
-                break;
-
-            default:
-                if (code[i] != '=')
-                    word += code[i];
-                break;
-        }
-        if (code[i] == '=' && code[i + 1] == '=') {
-            i++;
-            if (!word.empty())
-                cxor::tokens.push_back(make_token(word));
-            cxor::tokens.push_back(make_token("=="));
-            word.clear();
-        }
-        else if (code[i] == '=' && code[i + 1] != '=') {
-            if (word.size() > 1)
-                cxor::tokens.push_back(make_token(word));
-            std::string assignment = "=";
-            cxor::tokens.push_back(make_token(assignment));
-            word.clear();
-        }
-        else if (word == "+" ||
-                 word == "-" ||
-                 word == "/" ||
-                 word == "*" ||
-                 word == "<" ||
-                 word == ">" ||
-                 word == ">=" ||
-                 word == "<=" ||
-                 word == "!=") {
+    auto flush = [&] {
+        if (!word.empty()) {
             cxor::tokens.push_back(make_token(word));
             word.clear();
         }
+    };
+
+    for (size_t i = 0; i < code.size(); ++i) {
+        const char c = code[i];
+
+        if (std::isspace(static_cast<unsigned char>(c))) {
+            flush();
+            continue;
+        }
+
+        if (c == '(' || c == ')' ||
+            c == '{' || c == '}' ||
+            c == ';') {
+            flush();
+            cxor::tokens.push_back(make_token(c));
+            continue;
+            }
+
+        if (c == '=' || c == '!' ||
+            c == '<' || c == '>' ||
+            c == '+' || c == '-' ||
+            c == '*' || c == '/') {
+
+            flush();
+
+            std::string op(1, c);
+
+            if (i + 1 < code.size()) {
+                if (const char next = code[i + 1];
+                    (c == '=' && next == '=') ||
+                    (c == '!' && next == '=') ||
+                    (c == '<' && next == '=')||
+                    (c == '>' && next == '=')) {
+                        op += next;
+                        ++i;
+                    }
+            }
+
+            cxor::tokens.push_back(make_token(op));
+            continue;
+            }
+
+        word += c;
     }
+
+    flush();
 }

@@ -103,6 +103,9 @@ namespace OPERATOR {
     struct PLUS {
         static constexpr std::string_view symbol = "+";
     };
+    struct NOT {
+        static constexpr std::string_view symbol = "!";
+    };
     struct MINUS {
         static constexpr std::string_view symbol = "-";
     };
@@ -156,6 +159,7 @@ using Token = std::variant<
         OPERATOR::EQUAL,
         OPERATOR::GREATER,
         OPERATOR::GREATEREQUAL,
+        OPERATOR::NOT,
         OPERATOR::LESS,
         OPERATOR::LESSEQUAL,
         OPERATOR::MINUS,

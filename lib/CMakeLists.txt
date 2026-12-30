@@ -10,8 +10,3 @@ target_include_directories(cxor_lib PUBLIC
 )
 
 target_compile_features(cxor_lib PUBLIC cxx_std_26)
-
-target_compile_options(cxor_lib PRIVATE
-        $<$<CONFIG:Debug>:-g>
-        $<$<CONFIG:Debug>:-O0>
-)
